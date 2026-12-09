@@ -1,12 +1,17 @@
 #pragma once
 
 #include <cstdint>
+#include <cstddef>
 #include <iostream>
 #include <iterator>
+#include <initializer_list>
 
 class ForwardList {
 
 private:
+    class ForwardListIterator;
+    class ForwardListConstIterator;
+
     struct Node {
         int32_t value_;
         Node* next_;
@@ -23,11 +28,15 @@ private:
         using pointer = value_type*;
         using reference = value_type&;
 
-        explicit ForwardListIterator(Node* position) : position_(position) {
+        explicit ForwardListIterator(Node* position, bool is_before_begin = false)
+            : position_(position), is_before_begin_(is_before_begin) {
         }
 
         ForwardListIterator& operator++() {  // prefix
-            if (position_ != nullptr) {
+            if (is_before_begin_) {
+                is_before_begin_ = false;
+            }
+            else if (position_ != nullptr) {
                 position_ = position_->next_;
             }
             return *this;
@@ -40,7 +49,7 @@ private:
         }
 
         bool operator==(const ForwardListIterator& other) const {
-            // your code goes here
+            return position_ == other.position_ && is_before_begin_ == other.is_before_begin_;
         }
 
         bool operator!=(const ForwardListIterator& other) const {
@@ -51,12 +60,70 @@ private:
             return position_->value_;
         }
 
-        pointer operator->() {
+        pointer operator->() const {
             return &position_->value_;
         }
 
     private:
         Node* position_;
+        bool is_before_begin_ = false;
+        friend class ForwardListConstIterator;
+        friend class ForwardList;
+    };
+
+    class ForwardListConstIterator {
+    public:
+        using iterator_category = std::forward_iterator_tag;
+        using difference_type = std::ptrdiff_t;
+        using value_type = int32_t;
+        using pointer = const value_type*;
+        using reference = const value_type&;
+
+        explicit ForwardListConstIterator(const Node* position, bool is_before_begin = false)
+            : position_(position), is_before_begin_(is_before_begin) {
+        }
+
+        ForwardListConstIterator(const ForwardListIterator& other)
+            : position_(other.position_), is_before_begin_(other.is_before_begin_) {
+        }
+
+        ForwardListConstIterator& operator++() {  // prefix
+            if (is_before_begin_) {
+                is_before_begin_ = false;
+            }
+            else if (position_ != nullptr) {
+                position_ = position_->next_;
+            }
+            return *this;
+        }
+
+        ForwardListConstIterator operator++(int) {  // postfix
+            ForwardListConstIterator retval = *this;
+            ++(*this);
+            return retval;
+        }
+
+        bool operator==(const ForwardListConstIterator& other) const {
+            return position_ == other.position_ && is_before_begin_ == other.is_before_begin_;
+        }
+
+        bool operator!=(const ForwardListConstIterator& other) const {
+            return !(*this == other);
+        }
+
+        reference operator*() const {
+            return position_->value_;
+        }
+
+        pointer operator->() const {
+            return &position_->value_;
+        }
+
+    private:
+        const Node* position_;
+        bool is_before_begin_ = false;
+        friend class ForwardListIterator;
+        friend class ForwardList;
     };
 
 public:
@@ -64,7 +131,7 @@ public:
     // TODO: think about ConstIterator
     // (is it exactly ForwardListIterator?)
     using Iterator = ForwardListIterator;
-    using ConstIterator = ForwardListIterator;
+    using ConstIterator = ForwardListConstIterator;
 
     // iterator methods
 
@@ -124,10 +191,10 @@ public:
     // find list's element by the `value`
     // returns true, if element exists
     // otherwise, returns false
-    bool FindByValue(int32_t /*value*/);
+    bool FindByValue(int32_t /*value*/) const;
 
     // print list's elements to stream separated by space
-    void Print(std::ostream&);
+    void Print(std::ostream&) const;
 
     // get first element of the list
     int32_t Front() const;
@@ -145,8 +212,12 @@ public:
     void SpliceAfter(ConstIterator /*pos*/, ForwardList& /*other*/, ConstIterator /*it*/);
     // overload (5)
     void SpliceAfter(ConstIterator /*pos*/, ForwardList& /*other*/, ConstIterator /*first*/,
-                     ConstIterator /*last*/);
+        ConstIterator /*last*/);
 
 private:
     // your code goes here
+    void CopyFrom(const ForwardList& other);
+
+    Node* head_ = nullptr;
+    size_t size_ = 0u;
 };
