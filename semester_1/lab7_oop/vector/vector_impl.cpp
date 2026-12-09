@@ -1,14 +1,12 @@
 
 #include "vector_impl.h"
 
-// Создаём пустой вектор
 Vector::Vector() {
     data = nullptr;
     size = 0;
     capacity = 0;
 }
 
-// Создаём вектор заданного размера, заполненный нулями
 Vector::Vector(size_t n) {
     size = n;
     capacity = n;
@@ -20,7 +18,6 @@ Vector::Vector(size_t n) {
     }
 }
 
-// Создаём вектор из списка чисел
 Vector::Vector(std::initializer_list<int> list) {
     size = list.size();
     capacity = size;
@@ -39,7 +36,6 @@ Vector::Vector(std::initializer_list<int> list) {
     }
 }
 
-// Копируем все элементы другого вектора
 Vector::Vector(const Vector& other) {
     size = other.size;
     capacity = other.capacity;
@@ -55,7 +51,6 @@ Vector::Vector(const Vector& other) {
     }
 }
 
-// Присваиваем значения другого вектора
 Vector& Vector::operator=(const Vector& other) {
     if (this != &other) {
         int* newData = nullptr;
@@ -78,12 +73,10 @@ Vector& Vector::operator=(const Vector& other) {
     return *this;
 }
 
-// Освобождаем память
 Vector::~Vector() {
     delete[] data;
 }
 
-// Меняем содержимое двух векторов местами
 void Vector::Swap(Vector& other) {
     int* temp = data;
     data = other.data;
@@ -98,7 +91,6 @@ void Vector::Swap(Vector& other) {
     other.capacity = tempCapacity;
 }
 
-// Возвращаем элемент по индексу
 int& Vector::operator[](size_t index) {
     return data[index];
 }
@@ -107,7 +99,6 @@ const int& Vector::operator[](size_t index) const {
     return data[index];
 }
 
-// Проверяем индекс и возвращаем элемент
 int& Vector::At(size_t index) {
     if (index >= size) {
         throw std::out_of_range("Index out of range");
@@ -124,17 +115,17 @@ const int& Vector::At(size_t index) const {
     return data[index];
 }
 
-// Возвращаем количество элементов
+
 size_t Vector::Size() const {
     return size;
 }
 
-// Возвращаем количество выделенных ячеек
+
 size_t Vector::Capacity() const {
     return capacity;
 }
 
-// Добавляем новый элемент в конец
+
 void Vector::PushBack(int value) {
     if (size == capacity) {
         size_t newCapacity = capacity * 2;
@@ -150,19 +141,19 @@ void Vector::PushBack(int value) {
     size++;
 }
 
-// Удаляем последний элемент
+
 void Vector::PopBack() {
     if (size > 0) {
         size--;
     }
 }
 
-// Делаем вектор пустым
+
 void Vector::Clear() {
     size = 0;
 }
 
-// Увеличиваем выделенную память
+
 void Vector::Reserve(size_t n) {
     if (n <= capacity) {
         return;
@@ -170,7 +161,7 @@ void Vector::Reserve(size_t n) {
 
     int* newData = new int[n];
 
-    // Переносим старые элементы в новый массив
+   
     for (size_t i = 0; i < size; i++) {
         newData[i] = data[i];
     }
@@ -181,7 +172,7 @@ void Vector::Reserve(size_t n) {
     capacity = n;
 }
 
-// Выводим все элементы вектора
+
 std::ostream& operator<<(std::ostream& out, const Vector& v) {
     out << "[";
 
